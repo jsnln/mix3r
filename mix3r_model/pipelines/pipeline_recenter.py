@@ -592,10 +592,10 @@ class Pipeline:
             s2_xyz_images.append(s2_xyz_img)
         s2_xyz_images = torch.cat(s2_xyz_images, 0) # [V, 3, H, W]
 
-        for vid in range(len(s2_xyz_images)):
-            write_rgb_exr(f'debug_{vid}_xyz.exr', s2_xyz_images[vid].permute(1,2,0).cpu().numpy())
-            write_rgb(f'debug_{vid}_rgb.png', (s2_rgb_images[vid]* 255).byte().permute(1,2,0).cpu().numpy())
-            write_grayscale(f'debug_{vid}_msk.png', (s2_xyz_masks[vid].byte() * 255).cpu().numpy())
+        # for vid in range(len(s2_xyz_images)):
+        #     write_rgb_exr(f'debug_{vid}_xyz.exr', s2_xyz_images[vid].permute(1,2,0).cpu().numpy())
+        #     write_rgb(f'debug_{vid}_rgb.png', (s2_rgb_images[vid]* 255).byte().permute(1,2,0).cpu().numpy())
+        #     write_grayscale(f'debug_{vid}_msk.png', (s2_xyz_masks[vid].byte() * 255).cpu().numpy())
 
         pos_cond = self.tokenize_images_stage_2(s2_rgb_images)  # [V, 1374, 1024]
         neg_cond = torch.zeros_like(pos_cond[:1])               # [1, 1374, 1024]
@@ -756,17 +756,17 @@ class Pipeline:
 
         s0_coords, s0_images_wbg, s1_images_wbg, s2_images_bbg, s0_masks, s1_masks, s2_masks, s0_transforms, s1_transforms, s2_transforms = self.run_pregen_camest(images)
 
-        # debug
-        s0_img_debug = (s0_images_wbg[0] * 255).byte().cpu().numpy()
-        s1_img_debug = (s1_images_wbg[0] * 255).byte().cpu().numpy()
-        s2_img_debug = (s2_images_bbg[0] * 255).byte().cpu().numpy()
-        s0_img_debug = rearrange(s0_img_debug, 'v c h w -> h (v w) c')
-        s1_img_debug = rearrange(s1_img_debug, 'v c h w -> h (v w) c')
-        s2_img_debug = rearrange(s2_img_debug, 'v c h w -> h (v w) c')
+        # # debug
+        # s0_img_debug = (s0_images_wbg[0] * 255).byte().cpu().numpy()
+        # s1_img_debug = (s1_images_wbg[0] * 255).byte().cpu().numpy()
+        # s2_img_debug = (s2_images_bbg[0] * 255).byte().cpu().numpy()
+        # s0_img_debug = rearrange(s0_img_debug, 'v c h w -> h (v w) c')
+        # s1_img_debug = rearrange(s1_img_debug, 'v c h w -> h (v w) c')
+        # s2_img_debug = rearrange(s2_img_debug, 'v c h w -> h (v w) c')
 
-        write_rgb(os.path.join(export_path, 'debug_s0_images.png'), s0_img_debug)
-        write_rgb(os.path.join(export_path, 'debug_s1_images.png'), s1_img_debug)
-        write_rgb(os.path.join(export_path, 'debug_s2_images.png'), s2_img_debug)
+        # write_rgb(os.path.join(export_path, 'debug_s0_images.png'), s0_img_debug)
+        # write_rgb(os.path.join(export_path, 'debug_s1_images.png'), s1_img_debug)
+        # write_rgb(os.path.join(export_path, 'debug_s2_images.png'), s2_img_debug)
 
         # s1_images_wbg, s2_images_bbg, s1_masks, s2_masks, s1_transforms, s2_transforms = self.preprocess_images(images, recenter=recenter)
         # write_rgb('debug.png', (s1_images_wbg[0,3].permute(1,2,0) * 255).byte().cpu().numpy())
@@ -789,7 +789,7 @@ class Pipeline:
             out['mesh'].vertices.cpu().numpy(),
             out['mesh'].faces.cpu().numpy(),
             v_color=(out['mesh'].vertex_attrs.cpu().numpy()[:, :3] * 255).astype(np.uint8))
-        out['gs'].save_ply(os.path.join(export_path, 'out_gs_qq.ply'))
+        out['gs'].save_ply(os.path.join(export_path, 'out_gs.ply'))
 
         np.savez(os.path.join(export_path, 'slat.npz'), coords=out['slat_coords'], feats=out['slat_feats'])
 
